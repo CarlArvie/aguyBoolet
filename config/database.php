@@ -2,6 +2,10 @@
 
 use Illuminate\Support\Str;
 
+$mysqlPdoOption = static fn (string $newConstant, string $legacyConstant): int => defined($newConstant)
+    ? constant($newConstant)
+    : constant($legacyConstant);
+
 return [
 
     /*
@@ -56,8 +60,8 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 // // Fix: Automatically look for cert in storage folder if not in .env
-                // PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA', base_path('storage/cacert.pem')),
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false, // Helps with some self-signed or strict TiDB issues
+                // $mysqlPdoOption('Pdo\\Mysql::ATTR_SSL_CA', 'PDO::MYSQL_ATTR_SSL_CA') => env('MYSQL_ATTR_SSL_CA', base_path('storage/cacert.pem')),
+                $mysqlPdoOption('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT', 'PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT') => false, // Helps with some self-signed or strict TiDB issues
             ]) : [],
         ],
 
@@ -77,7 +81,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $mysqlPdoOption('Pdo\\Mysql::ATTR_SSL_CA', 'PDO::MYSQL_ATTR_SSL_CA') => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 

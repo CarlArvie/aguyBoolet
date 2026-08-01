@@ -1,0 +1,24 @@
+# Missing Features and Project Inconsistencies - aguyBoolet
+
+## 1. Functional Features (Missing)
+- Clock-in / Clock-out Button: One-click capture of current time for shift starts/ends.
+- Resend OTP: No mechanism to request a new code if the first one is not received or expires.
+- Export Functionality: Exporting time entries to CSV or PDF for DTR reporting.
+- Data Visualization: Lack of charts or graphs to track progress and hours worked over time.
+- Project/Task Categorization: No way to group or filter time entries by specific projects or clients.
+
+## 2. Technical Inconsistencies
+- [DONE] Unused Username Column: Database column exists but is missing from Registration, Profile, and User model logic.
+- [DONE] Tech Stack Mismatch: Project uses Laravel/Blade, while readme1.md specifies React/Node.js.
+- [DONE] Unused Livewire: livewire/livewire is installed but the project uses traditional Blade + manual AJAX.
+
+## 3. Technical & Security Gaps
+- [DONE] Rate Limiting: No protection on authentication and OTP endpoints.
+- [DONE] Form Requests: Validation is handled directly in controllers rather than dedicated Form Request classes.
+- [DONE] Authorization Policies: Manual ID checks are used instead of Laravel's built-in Policy system.
+- [DONE] Client-side Validation: Missing real-time feedback for overlapping or invalid time inputs.
+
+## 4. UI/UX Improvements
+- [DONE] Dashboard Quick Link: Added "Add New Entry" button.
+- [REMOVED] Theme Toggle: User requested removal; sticking to Dark Mode.
+- [DONE] Reminders: Daily reminder system implemented.

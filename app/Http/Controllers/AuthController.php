@@ -9,6 +9,9 @@ use App\Mail\OtpMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Profile\UpdateRequest;
 
 class AuthController extends Controller
 {
@@ -17,18 +20,16 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
-
+        $credentials = $request->validated();
         $remember = $request->boolean('remember', true);
 
-        if (Auth::attempt($credentials, $remember)) {
-            $user = Auth::user();
-            Auth::logout();
+        $user = User::where('email', $credentials['email'])->first();
+
+        if ($user && \Illuminate\Support\Facades\Hash::check($credentials['password'], $user->password)) {
+            // Regenerate session to prevent fixation and ensure cookie is set
+            $request->session()->regenerate();
 
             $otp = rand(100000, 999999);
             Cache::put('otp_' . $user->id, $otp, 600);
@@ -42,20 +43,13 @@ class AuthController extends Controller
                 return back()->withErrors(['email' => 'Failed to send OTP. Please try again.']);
             }
 
-            return redirect()->route('otp.verify');
+            Session::save();
+            return redirect()->route('otp.login.verify');
         }
 
         return back()
-        ->withErrors(['email' => 'Invalid email or password.'])
-        ->onlyInput('email');
-
-        // $request->session()->regenerate();
-
-        // $request->user()->update([
-        //     'last_login_at' => now(),
-        // ]);
-
-        // return redirect()->route('dashboard');
+            ->withErrors(['email' => 'Invalid email or password.'])
+            ->onlyInput('email');
     }
 
     public function showRegister()
@@ -63,13 +57,9 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $validated = $request->validated();
 
         $user = User::create($validated);
 
@@ -81,7 +71,7 @@ class AuthController extends Controller
 
         Session::put('email_to_verify', $user->email);
 
-        return redirect()->route('otp.verify');
+        return redirect()->route('otp.register.verify');
 
         // Auth::login($user);
         // $request->session()->regenerate();
@@ -103,20 +93,17 @@ class AuthController extends Controller
     {
         return view('profile', [
             'user' => $request->user(),
+            'timeEntryCount' => $request->user()->timeEntries()->count(),
         ]);
     }
 
-    public function updateProfile(Request $request)
+    public function updateProfile(UpdateRequest $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'target_hours' => ['required', 'numeric', 'min:0.01', 'max:10000'],
-            'current_password' => ['nullable', 'required_with:new_password', 'current_password'],
-            'new_password' => ['nullable', 'string', 'min:8', 'confirmed'],
-        ]);
+        $validated = $request->validated();
 
         $data = [
             'name' => $validated['name'],
+            'username' => $validated['username'],
             'target_hours' => $validated['target_hours'],
         ];
 
@@ -127,5 +114,24 @@ class AuthController extends Controller
         $request->user()->update($data);
 
         return back()->with('status', 'Profile updated successfully.');
+    }
+
+    public function resetData(Request $request)
+    {
+        $request->validateWithBag('resetData', [
+            'reset_confirmation' => ['required', 'in:DELETE'],
+        ], [
+            'reset_confirmation.required' => 'Type DELETE to confirm resetting your data.',
+            'reset_confirmation.in' => 'You must type DELETE exactly to remove all time entries.',
+        ]);
+
+        $deletedCount = $request->user()->timeEntries()->delete();
+
+        return back()->with(
+            'reset_status',
+            $deletedCount > 0
+                ? 'All time entries have been deleted.'
+                : 'No time entries were found to delete.'
+        );
     }
 }

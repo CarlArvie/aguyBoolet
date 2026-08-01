@@ -3,7 +3,7 @@
         @csrf
 
         <div>
-            <label for="name" class="mb-1 block text-sm font-medium text-orange-600">Name</label>
+            <label for="name" class="mb-1.5 block text-sm font-medium text-zinc-300">Name</label>
             <input
                 id="name"
                 name="name"
@@ -11,63 +11,83 @@
                 value="{{ old('name') }}"
                 required
                 autofocus
-                class="w-full rounded-md border text-orange-500 border-gray-300 px-3 py-2 text-sm outline-none ring-0 focus:border-orange-500"
+                class="block w-full rounded-lg border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:bg-zinc-900/80 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors placeholder:text-zinc-600"
+                placeholder="John Doe"
             >
             @error('name')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                <p class="mt-1.5 text-sm text-red-500">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label for="email" class="mb-1 block text-sm font-medium text-orange-600">Email</label>
+            <label for="username" class="mb-1.5 block text-sm font-medium text-zinc-300">Username</label>
+            <input
+                id="username"
+                name="username"
+                type="text"
+                value="{{ old('username') }}"
+                required
+                class="block w-full rounded-lg border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:bg-zinc-900/80 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors placeholder:text-zinc-600"
+                placeholder="johndoe"
+            >
+            @error('username')
+                <p class="mt-1.5 text-sm text-red-500">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="email" class="mb-1.5 block text-sm font-medium text-zinc-300">Email Address</label>
             <input
                 id="email"
                 name="email"
                 type="email"
                 value="{{ old('email') }}"
                 required
-                class="w-full rounded-md border text-orange-500 border-gray-300 px-3 py-2 text-sm outline-none ring-0 focus:border-orange-500"
+                class="block w-full rounded-lg border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:bg-zinc-900/80 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors placeholder:text-zinc-600"
+                placeholder="you@example.com"
             >
             @error('email')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                <p class="mt-1.5 text-sm text-red-500">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label for="password" class="mb-1 block text-sm font-medium text-orange-600">Password</label>
+            <label for="password" class="mb-1.5 block text-sm font-medium text-zinc-300">Password</label>
             <input
                 id="password"
                 name="password"
                 type="password"
                 required
-                class="w-full rounded-md border text-orange-500 border-gray-300 px-3 py-2 text-sm outline-none ring-0 focus:border-orange-500"
+                class="block w-full rounded-lg border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:bg-zinc-900/80 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors"
+                placeholder="••••••••"
             >
             @error('password')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                <p class="mt-1.5 text-sm text-red-500">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label for="password_confirmation" class="mb-1 block text-sm font-medium text-orange-700">Confirm Password</label>
+            <label for="password_confirmation" class="mb-1.5 block text-sm font-medium text-zinc-300">Confirm Password</label>
             <input
                 id="password_confirmation"
                 name="password_confirmation"
                 type="password"
                 required
-                class="w-full rounded-md border text-orange-500 border-gray-300 px-3 py-2 text-sm outline-none ring-0 focus:border-orange-500"
+                class="block w-full rounded-lg border border-white/10 bg-black/20 px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:bg-zinc-900/80 focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors"
+                placeholder="••••••••"
             >
         </div>
 
         <button
             type="submit"
-            class="w-full rounded-md bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-400"
+            class="mt-6 w-full rounded-lg bg-gradient-to-r from-orange-600 to-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(249,115,22,0.5)] active:scale-[0.98]"
         >
-            Register
+            Create Account
         </button>
     </form>
 
-    <p class="mt-4 text-sm text-orange-200">
+    <div class="mt-6 text-center text-sm text-zinc-400">
         Already have an account?
-        <a href="{{ route('login') }}" class="font-medium text-orange-600 hover:text-orange-400" data-show-loader="true">Login</a>
-    </p>
+        <a href="{{ route('login') }}" class="font-medium text-orange-400 transition-colors hover:text-orange-300" data-show-loader="true">Log in</a>
+    </div>
 </x-layouts.auth>
